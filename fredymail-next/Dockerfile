@@ -29,7 +29,9 @@ RUN --mount=type=secret,id=ca,required=false \
     pip install -r /app/requirements.lock
 COPY backend/pyproject.toml /app/backend/pyproject.toml
 COPY backend/fredymail /app/backend/fredymail
-RUN pip install --no-deps /app/backend
+RUN --mount=type=secret,id=ca,required=false \
+    if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi; \
+    pip install --no-deps /app/backend
 COPY backend/alembic.ini /app/alembic.ini
 COPY backend/migrations /app/migrations
 COPY --from=web /web/dist /app/static
